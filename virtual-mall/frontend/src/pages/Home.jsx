@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import MallScene from "../components/MallScene.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import { sendEmailOtp, supabaseAuthEnabled, verifyEmailOtp } from "../services/supabase.js";
 import {
@@ -212,9 +213,6 @@ const cartTotal = cart.reduce(
     total + getEffectivePrice(product) * (product.quantity || 1),
   0
 );
-  const heroProduct = products.find(product => product.is_featured && product.image_url)
-    || products.find(product => product.image_url)
-    || products[0];
   const openDepartment = category => { setActiveCategory(category); if(category) setTimeout(()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}),180); };
   const acceptAuth = data => {localStorage.setItem("noir_token",data.token);localStorage.setItem("noir_user",JSON.stringify(data.user));setUser(data.user);setAuthOpen(false);setOtpSent(false);setOtpCode("");setNotice(`Welcome, ${data.user.name}.`);};
   const submitAuth = async e => {
@@ -395,10 +393,10 @@ const makeDefaultAddress = async (id) => {
   }
 };
 
-  return <main className="noir-storefront">
+  return <main>
     <header className="topbar">
       <a className="wordmark" href="#top">NOIR<span>.</span></a>
-      <nav><a href="#categories">Departments</a><a href="#products">Shop</a></nav>
+      <nav><a href="#experience">Experience</a><a href="#categories">Departments</a><a href="#products">Objects</a></nav>
       <div className="account-actions">{user?<><button className="cart-link" onClick={showOrders}>ORDERS</button><button className="cart-link" onClick={showProfile}>
   MY PROFILE
 </button><button className="cart-link" onClick={signOut}>SIGN OUT</button></>:<button className="cart-link" onClick={()=>{setAuthMode("login");setAuthOpen(true);}}>SIGN IN</button>}<button className="cart-link" onClick={()=>setCartOpen(v=>!v)}>BAG ({cartCount})</button><button
@@ -801,51 +799,16 @@ const makeDefaultAddress = async (id) => {
   </div>
 )}
 
-    <section className="market-hero" id="top">
-      <div className="market-copy">
-        <p className="market-kicker"><span>NOIR</span><span>FUTURE GOODS / INDEX 001—015</span></p>
-        <h1>OBJECTS<br/>FROM<br/><em>TOMORROW.</em></h1>
-        <p className="market-intro">A live index of fashion, design and curious things for the world that’s arriving.</p>
-        <a className="market-enter" href="#products"><span>ENTER THE INDEX</span><b>↘</b></a>
-        <div className="market-footnote"><span>CURATED / EVERYDAY</span><span>ALWAYS / OPEN</span></div>
-      </div>
-      <article className="market-feature" aria-label={`NOIR product: ${heroProduct.name}`}>
-        <div className="market-feature-image">
-          {heroProduct.image_url ? (
-            <img src={heroProduct.image_url} alt={heroProduct.name} />
-          ) : (
-            <div className="market-art-fallback" aria-hidden="true">
-              <span>NOIR / OBJECT FILE</span>
-              <strong>{heroProduct.category || "FUTURE GOODS"}</strong>
-              <i>№ 001</i>
-            </div>
-          )}
-          <span className="market-object-tag">INDEX OBJECT / 001</span>
-          <span className="market-image-cross" aria-hidden="true">✳</span>
-        </div>
-        <div className="market-feature-info">
-          <div>
-            <p>{heroProduct.category || "NOIR SELECTION"} <span>/</span> PRODUCT FILE</p>
-            <h2>{heroProduct.name}</h2>
-          </div>
-          <div className="market-feature-buy">
-            <strong>₹{getEffectivePrice(heroProduct).toLocaleString("en-IN")}</strong>
-            <button type="button" onClick={() => { addToCart(heroProduct); setNotice(`${heroProduct.name} added to your bag.`); }}>
-              ADD TO BAG <span>＋</span>
-            </button>
-          </div>
-        </div>
-        <span className="market-feature-index" aria-hidden="true">N°</span>
-      </article>
-      <div className="market-coordinate">NOIR / GLOBAL INDEX / ONLINE</div>
+    <section className="hero" id="top">
+      <div className="hero-copy"><p className="eyebrow">THE DIGITAL FLAGSHIP · EST. 2026</p><h1>Enter a new<br/><em>dimension</em> of style.</h1><p className="hero-description">A considered destination for objects, design and contemporary fashion. Explore the showroom in three dimensions.</p><a className="primary-button" href="#experience">ENTER THE MALL <span>↗</span></a></div>
+      <div className="hero-side-note">A NEW WAY<br/>TO DISCOVER</div>
     </section>
-    <div className="market-marquee" aria-label="Browse NOIR departments">
-      <div className="market-marquee-track" aria-hidden="true">
-        {[...categories, ...categories].map((category, index) => <span key={`${category}-${index}`}>{category}<b>✳</b></span>)}
-      </div>
-    </div>
+    <section className="experience-section" id="experience">
+      <div className="section-heading"><div><p className="eyebrow">01 / THE SHOWROOM</p><h2>Explore the space.</h2></div><p>Fifteen departments surround the central atrium.<br/>Click a display to enter its department.</p></div>
+      <MallScene onDepartmentSelect={openDepartment}/>
+    </section>
     <section className="category-section" id="categories">
-      <div className="directory-heading"><div><p className="eyebrow">01 / THE DIRECTORY</p><h2>Find your<br/><em>next form.</em></h2></div><p>Fifteen distinct directions.<br/>One point of entry.</p></div>
+      <p className="eyebrow">02 / DEPARTMENTS</p><h2>Fifteen worlds.<br/><em>One destination.</em></h2>
       <div className="category-grid">{categories.map((category,index)=><button className="category-link" onClick={()=>openDepartment(category)} key={category}><span>{String(index+1).padStart(2,"0")}</span>{category}<b>↗</b></button>)}</div>
     </section>
     {products.some(product => product.is_featured) && (
@@ -872,7 +835,7 @@ const makeDefaultAddress = async (id) => {
   </section>
 )}
     <section className="products-section" id="products">
-      <div className="section-heading"><div><p className="eyebrow">02 / {activeCategory ? "THE DEPARTMENT STORE" : "CURATED OBJECTS"}</p><h2>{activeCategory || "Selected pieces."}</h2></div><p>{visibleProducts.length} pieces in this edit</p></div>
+      <div className="section-heading"><div><p className="eyebrow">03 / {activeCategory ? "THE DEPARTMENT STORE" : "CURATED OBJECTS"}</p><h2>{activeCategory || "Selected pieces."}</h2></div><p>{visibleProducts.length} pieces in this edit</p></div>
       {activeCategory && <div className="store-toolbar"><span>NOW EXPLORING / {activeCategory.toUpperCase()}</span><button onClick={()=>setActiveCategory(null)}>VIEW ALL OBJECTS ↗</button></div>}
       <div className="noir-product-filters">
 
