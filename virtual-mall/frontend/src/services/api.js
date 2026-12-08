@@ -8,6 +8,14 @@ api.interceptors.request.use(config => {
 export async function getProducts() { const { data } = await api.get("/products"); return data; }
 export async function signIn(email,password) { const { data } = await api.post("/auth/login",{email,password}); return data; }
 export async function signUp(name,email,password) { const { data } = await api.post("/auth/register",{name,email,password}); return data; }
+export async function exchangeSupabaseSession(accessToken) {
+  const { data } = await axios.post(
+    `${api.defaults.baseURL}/auth/supabase-session`,
+    {},
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  return data;
+}
 export async function createOrder(items,shipping) { const { data } = await api.post("/orders",{items,shipping}); return data; }
 export async function getOrders() { const { data } = await api.get("/orders"); return data; }
 export async function updateProductStock(id, stock_quantity) {

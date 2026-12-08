@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import MallScene from "../components/MallScene.jsx";
 import ProductCard from "../components/ProductCard.jsx";
+import { sendEmailOtp, supabaseAuthEnabled, verifyEmailOtp } from "../services/supabase.js";
 import {
   getProducts,
   signIn,
   signUp,
+  exchangeSupabaseSession,
   createOrder,
   getOrders,
   cancelOrder,
@@ -54,6 +56,8 @@ export default function Home() {
   const [cartOpen,setCartOpen] = useState(false);
   const [authOpen,setAuthOpen] = useState(false);
   const [authMode,setAuthMode] = useState("login");
+  const [otpSent,setOtpSent] = useState(false);
+  const [otpCode,setOtpCode] = useState("");
   const [user,setUser] = useState(()=>{try{return JSON.parse(localStorage.getItem("noir_user")||"null");}catch{return null;}});
   const [authForm,setAuthForm] = useState({name:"",email:"",password:""});
   const [checkoutOpen,setCheckoutOpen] = useState(false);
@@ -210,8 +214,33 @@ const cartTotal = cart.reduce(
   0
 );
   const openDepartment = category => { setActiveCategory(category); if(category) setTimeout(()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}),180); };
-  const acceptAuth = data => {localStorage.setItem("noir_token",data.token);localStorage.setItem("noir_user",JSON.stringify(data.user));setUser(data.user);setAuthOpen(false);setNotice(`Welcome, ${data.user.name}.`);};
-  const submitAuth = async e => {e.preventDefault();setBusy(true);setNotice("");try{const data=authMode==="register"?await signUp(authForm.name,authForm.email,authForm.password):await signIn(authForm.email,authForm.password);acceptAuth(data);}catch(err){setNotice(err.response?.data?.error||"Could not connect to the NOIR server.");}finally{setBusy(false);}};
+  const acceptAuth = data => {localStorage.setItem("noir_token",data.token);localStorage.setItem("noir_user",JSON.stringify(data.user));setUser(data.user);setAuthOpen(false);setOtpSent(false);setOtpCode("");setNotice(`Welcome, ${data.user.name}.`);};
+  const submitAuth = async e => {
+    e.preventDefault();
+    setBusy(true);
+    setNotice("");
+    try {
+      if (supabaseAuthEnabled) {
+        if (!otpSent) {
+          await sendEmailOtp(authForm.email, authMode === "register" ? authForm.name : "", authMode === "register");
+          setOtpSent(true);
+          setNotice("A one-time code was sent to your email.");
+        } else {
+          const accessToken = await verifyEmailOtp(authForm.email, otpCode);
+          acceptAuth(await exchangeSupabaseSession(accessToken));
+        }
+      } else {
+        const data = authMode === "register"
+          ? await signUp(authForm.name,authForm.email,authForm.password)
+          : await signIn(authForm.email,authForm.password);
+        acceptAuth(data);
+      }
+    } catch(err) {
+      setNotice(err.response?.data?.error || err.message || "Could not connect to the NOIR server.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const submitOrder = async e => {e.preventDefault();setBusy(true);setNotice("");try{const result=await createOrder(cart.map(p=>({productId:Number(p.id),quantity:p.quantity||1})),shipping);setCart([]);setCheckoutOpen(false);setCartOpen(false);setNotice(`Order #${result.order.id} placed successfully. Payment is not collected in this Stage 3 checkout.`);}catch(err){setNotice(err.response?.data?.error||"Could not place your order. Check that the database migration has been run.");}finally{setBusy(false);}};
   const showOrders = async()=>{if(!user){setAuthOpen(true);return;}setBusy(true);try{setOrders(await getOrders());setOrdersOpen(true);}catch(err){setNotice(err.response?.data?.error||"Unable to load order history.");}finally{setBusy(false);}};
   const showTracking = async (orderId) => {
@@ -454,7 +483,7 @@ const makeDefaultAddress = async (id) => {
   </div>
 )}
     {cartOpen && <aside className="cart-panel"><button className="cart-close" onClick={()=>setCartOpen(false)}>CLOSE ×</button><h3>Your bag · {cartCount} items</h3>{cart.length===0?<p>Your bag is waiting for its first find.</p>:<>{cart.map(p=><div className="cart-row" key={p.id}><span>{p.name}<small className="qty-controls"><button onClick={()=>changeQty(p.id,-1)}>−</button> {p.quantity||1} <button onClick={()=>changeQty(p.id,1)}>+</button></small></span><strong>₹{(Number(p.price)*(p.quantity||1)).toLocaleString("en-IN")}</strong></div>)}<div className="cart-total"><span>Subtotal</span><strong>₹{cartTotal.toLocaleString("en-IN")}</strong></div><button className="checkout-button" onClick={()=>{setCartOpen(false);if(!user){setAuthMode("login");setAuthOpen(true);setNotice("Sign in or create an account before checkout.");}else setCheckoutOpen(true);}}>CONTINUE TO CHECKOUT ↗</button></>}</aside>}
-    {authOpen && <div className="modal-backdrop"><form className="noir-modal" onSubmit={submitAuth}><button type="button" className="modal-x" onClick={()=>setAuthOpen(false)}>×</button><p className="eyebrow">NOIR ACCOUNT</p><h2>{authMode==="login"?"Welcome back.":"Create your account."}</h2>{authMode==="register"&&<label>Full name<input required minLength="2" maxLength="100" value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})}/></label>}<label>Email address<input type="email" required value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})}/></label><label>Password<input type="password" required minLength="8" value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})}/></label><button className="checkout-button" disabled={busy}>{busy?"PLEASE WAIT…":authMode==="login"?"SIGN IN":"CREATE ACCOUNT"}</button><p className="modal-switch">{authMode==="login"?"New to NOIR?":"Already have an account?"} <button type="button" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"Create account":"Sign in"}</button></p></form></div>}
+    {authOpen && <div className="modal-backdrop"><form className="noir-modal" onSubmit={submitAuth}><button type="button" className="modal-x" onClick={()=>{setAuthOpen(false);setOtpSent(false);setOtpCode("");}}>×</button><p className="eyebrow">NOIR ACCOUNT</p><h2>{authMode==="login"?"Welcome back.":"Create your account."}</h2>{authMode==="register"&&!otpSent&&<label>Full name<input required minLength="2" maxLength="100" value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})}/></label>}<label>Email address<input type="email" required disabled={otpSent} value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})}/></label>{supabaseAuthEnabled?(otpSent&&<label>One-time code<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength="6" maxLength="6" required value={otpCode} onChange={e=>setOtpCode(e.target.value)}/></label>):<label>Password<input type="password" required minLength="8" value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})}/></label>}<button className="checkout-button" disabled={busy}>{busy?"PLEASE WAIT…":supabaseAuthEnabled?(otpSent?"VERIFY CODE":"SEND CODE"):authMode==="login"?"SIGN IN":"CREATE ACCOUNT"}</button><p className="modal-switch">{authMode==="login"?"New to NOIR?":"Already have an account?"} <button type="button" onClick={()=>{setAuthMode(authMode==="login"?"register":"login");setOtpSent(false);setOtpCode("");}}>{authMode==="login"?"Create account":"Sign in"}</button></p></form></div>}
     {checkoutOpen && <div className="modal-backdrop"><form className="noir-modal checkout-modal" onSubmit={submitOrder}><button type="button" className="modal-x" onClick={()=>setCheckoutOpen(false)}>×</button><p className="eyebrow">SECURE CHECKOUT</p><h2>Delivery details.</h2><div className="checkout-fields">{[["fullName","Full name"],["phone","Phone number"],["address","Street address"],["city","City"],["state","State"],["postalCode","PIN code"]].map(([key,label])=><label key={key}>{label}<input required value={shipping[key]} onChange={e=>setShipping({...shipping,[key]:e.target.value})}/></label>)}</div><div className="cart-total"><span>Order total</span><strong>₹{cartTotal.toLocaleString("en-IN")}</strong></div><p className="checkout-note">Stage 3 places a COD/demo order. Online payment will be connected in the next stage.</p><button className="checkout-button" disabled={busy}>{busy?"PLACING ORDER…":"PLACE ORDER ↗"}</button></form></div>}
     {profileOpen && (
   <div className="modal-backdrop">

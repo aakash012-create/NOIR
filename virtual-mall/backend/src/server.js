@@ -22,9 +22,11 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 }
 app.use(helmet());
 const allowedOrigins = [
-  "http://localhost:5173",
-  "http://192.168.56.1:5173"
-];
+  process.env.FRONTEND_URL,
+  ...(process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:5173", "http://192.168.56.1:5173"])
+].filter(Boolean);
 
 app.use(cors({
   origin: allowedOrigins,

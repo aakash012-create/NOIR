@@ -2,8 +2,10 @@ import { Router } from "express";
 import { Readable } from "node:stream";
 import { cloudinary, cloudinaryConfigured } from "../config/cloudinary.js";
 import { upload } from "../middleware/upload.js";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
+router.use(requireAuth, requireAdmin);
 
 router.post("/", upload.single("image"), async (req, res, next) => {
   try {
