@@ -212,6 +212,9 @@ const cartTotal = cart.reduce(
     total + getEffectivePrice(product) * (product.quantity || 1),
   0
 );
+  const heroProduct = products.find(product => product.is_featured && product.image_url)
+    || products.find(product => product.image_url)
+    || products[0];
   const openDepartment = category => { setActiveCategory(category); if(category) setTimeout(()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}),180); };
   const acceptAuth = data => {localStorage.setItem("noir_token",data.token);localStorage.setItem("noir_user",JSON.stringify(data.user));setUser(data.user);setAuthOpen(false);setOtpSent(false);setOtpCode("");setNotice(`Welcome, ${data.user.name}.`);};
   const submitAuth = async e => {
@@ -798,40 +801,49 @@ const makeDefaultAddress = async (id) => {
   </div>
 )}
 
-    <section className="hero" id="top">
-      <div className="hero-copy">
-        <p className="eyebrow"><span className="status-light"/> NOIR DIGITAL FLAGSHIP · EST. 2026</p>
-        <p className="hero-index">A NEW FREQUENCY FOR EVERYDAY OBJECTS</p>
-        <h1>Style beyond<br/><em>the signal.</em></h1>
-        <p className="hero-description">Discover considered fashion, design and modern essentials in one sharply curated destination.</p>
-        <div className="hero-actions">
-          <a className="primary-button" href="#products">SHOP THE EDIT <span>↗</span></a>
-          <a className="secondary-button" href="#categories">EXPLORE DEPARTMENTS <span>↓</span></a>
-        </div>
-        <div className="hero-metrics">
-          <div><strong>15</strong><span>DEPARTMENTS</span></div>
-          <div><strong>01</strong><span>NOIR UNIVERSE</span></div>
-          <div><strong>24<span>/</span>7</strong><span>OPEN DISCOVERY</span></div>
-        </div>
+    <section className="market-hero" id="top">
+      <div className="market-copy">
+        <p className="market-kicker"><span>NOIR</span><span>FUTURE GOODS / INDEX 001—015</span></p>
+        <h1>OBJECTS<br/>FROM<br/><em>TOMORROW.</em></h1>
+        <p className="market-intro">A live index of fashion, design and curious things for the world that’s arriving.</p>
+        <a className="market-enter" href="#products"><span>ENTER THE INDEX</span><b>↘</b></a>
+        <div className="market-footnote"><span>CURATED / EVERYDAY</span><span>ALWAYS / OPEN</span></div>
       </div>
-      <div className="hero-visual" role="img" aria-label="Abstract NOIR signal artwork with luminous orbital lines">
-        <div className="hero-visual-grid"/>
-        <div className="hero-visual-topline"><span>NOIR / SIGNAL 001</span><span className="signal-live"><i/> TRANSMITTING</span></div>
-        <div className="signal-orbit signal-orbit-outer"/>
-        <div className="signal-orbit signal-orbit-middle"/>
-        <div className="signal-orbit signal-orbit-inner"/>
-        <div className="signal-axis signal-axis-horizontal"/>
-        <div className="signal-axis signal-axis-vertical"/>
-        <span className="signal-node signal-node-a"/>
-        <span className="signal-node signal-node-b"/>
-        <span className="signal-node signal-node-c"/>
-        <div className="signal-core"><span>N</span><small>NOIR<br/>FUTURE FORM</small></div>
-        <div className="signal-label signal-label-top">FORM / 01</div>
-        <div className="signal-label signal-label-side">OBJECTS<br/>IN MOTION</div>
-        <div className="hero-visual-footer"><span>DESIGN FOR WHAT'S NEXT</span><span>◉ SERIES 01</span></div>
-      </div>
-      <div className="hero-edge-note">FIG. 001&nbsp; — &nbsp;THE NOIR FREQUENCY</div>
+      <article className="market-feature" aria-label={`NOIR product: ${heroProduct.name}`}>
+        <div className="market-feature-image">
+          {heroProduct.image_url ? (
+            <img src={heroProduct.image_url} alt={heroProduct.name} />
+          ) : (
+            <div className="market-art-fallback" aria-hidden="true">
+              <span>NOIR / OBJECT FILE</span>
+              <strong>{heroProduct.category || "FUTURE GOODS"}</strong>
+              <i>№ 001</i>
+            </div>
+          )}
+          <span className="market-object-tag">INDEX OBJECT / 001</span>
+          <span className="market-image-cross" aria-hidden="true">✳</span>
+        </div>
+        <div className="market-feature-info">
+          <div>
+            <p>{heroProduct.category || "NOIR SELECTION"} <span>/</span> PRODUCT FILE</p>
+            <h2>{heroProduct.name}</h2>
+          </div>
+          <div className="market-feature-buy">
+            <strong>₹{getEffectivePrice(heroProduct).toLocaleString("en-IN")}</strong>
+            <button type="button" onClick={() => { addToCart(heroProduct); setNotice(`${heroProduct.name} added to your bag.`); }}>
+              ADD TO BAG <span>＋</span>
+            </button>
+          </div>
+        </div>
+        <span className="market-feature-index" aria-hidden="true">N°</span>
+      </article>
+      <div className="market-coordinate">NOIR / GLOBAL INDEX / ONLINE</div>
     </section>
+    <div className="market-marquee" aria-label="Browse NOIR departments">
+      <div className="market-marquee-track" aria-hidden="true">
+        {[...categories, ...categories].map((category, index) => <span key={`${category}-${index}`}>{category}<b>✳</b></span>)}
+      </div>
+    </div>
     <section className="category-section" id="categories">
       <div className="directory-heading"><div><p className="eyebrow">01 / THE DIRECTORY</p><h2>Find your<br/><em>next form.</em></h2></div><p>Fifteen distinct directions.<br/>One point of entry.</p></div>
       <div className="category-grid">{categories.map((category,index)=><button className="category-link" onClick={()=>openDepartment(category)} key={category}><span>{String(index+1).padStart(2,"0")}</span>{category}<b>↗</b></button>)}</div>
