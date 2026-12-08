@@ -395,7 +395,7 @@ const makeDefaultAddress = async (id) => {
   }
 };
 
-  return <main>
+  return <main className="noir-storefront">
     <header className="topbar">
       <a className="wordmark" href="#top">NOIR<span>.</span></a>
       <nav><a href="#categories">Departments</a><a href="#products">Shop</a></nav>
