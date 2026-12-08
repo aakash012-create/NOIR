@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import MallScene from "../components/MallScene.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import { sendEmailOtp, supabaseAuthEnabled, verifyEmailOtp } from "../services/supabase.js";
 import {
@@ -396,7 +395,7 @@ const makeDefaultAddress = async (id) => {
   return <main>
     <header className="topbar">
       <a className="wordmark" href="#top">NOIR<span>.</span></a>
-      <nav><a href="#experience">Experience</a><a href="#categories">Departments</a><a href="#products">Objects</a></nav>
+      <nav><a href="#categories">Departments</a><a href="#products">Shop</a></nav>
       <div className="account-actions">{user?<><button className="cart-link" onClick={showOrders}>ORDERS</button><button className="cart-link" onClick={showProfile}>
   MY PROFILE
 </button><button className="cart-link" onClick={signOut}>SIGN OUT</button></>:<button className="cart-link" onClick={()=>{setAuthMode("login");setAuthOpen(true);}}>SIGN IN</button>}<button className="cart-link" onClick={()=>setCartOpen(v=>!v)}>BAG ({cartCount})</button><button
@@ -800,15 +799,41 @@ const makeDefaultAddress = async (id) => {
 )}
 
     <section className="hero" id="top">
-      <div className="hero-copy"><p className="eyebrow">THE DIGITAL FLAGSHIP · EST. 2026</p><h1>Enter a new<br/><em>dimension</em> of style.</h1><p className="hero-description">A considered destination for objects, design and contemporary fashion. Explore the showroom in three dimensions.</p><a className="primary-button" href="#experience">ENTER THE MALL <span>↗</span></a></div>
-      <div className="hero-side-note">A NEW WAY<br/>TO DISCOVER</div>
-    </section>
-    <section className="experience-section" id="experience">
-      <div className="section-heading"><div><p className="eyebrow">01 / THE SHOWROOM</p><h2>Explore the space.</h2></div><p>Fifteen departments surround the central atrium.<br/>Click a display to enter its department.</p></div>
-      <MallScene onDepartmentSelect={openDepartment}/>
+      <div className="hero-copy">
+        <p className="eyebrow"><span className="status-light"/> NOIR DIGITAL FLAGSHIP · EST. 2026</p>
+        <p className="hero-index">A NEW FREQUENCY FOR EVERYDAY OBJECTS</p>
+        <h1>Style beyond<br/><em>the signal.</em></h1>
+        <p className="hero-description">Discover considered fashion, design and modern essentials in one sharply curated destination.</p>
+        <div className="hero-actions">
+          <a className="primary-button" href="#products">SHOP THE EDIT <span>↗</span></a>
+          <a className="secondary-button" href="#categories">EXPLORE DEPARTMENTS <span>↓</span></a>
+        </div>
+        <div className="hero-metrics">
+          <div><strong>15</strong><span>DEPARTMENTS</span></div>
+          <div><strong>01</strong><span>NOIR UNIVERSE</span></div>
+          <div><strong>24<span>/</span>7</strong><span>OPEN DISCOVERY</span></div>
+        </div>
+      </div>
+      <div className="hero-visual" role="img" aria-label="Abstract NOIR signal artwork with luminous orbital lines">
+        <div className="hero-visual-grid"/>
+        <div className="hero-visual-topline"><span>NOIR / SIGNAL 001</span><span className="signal-live"><i/> TRANSMITTING</span></div>
+        <div className="signal-orbit signal-orbit-outer"/>
+        <div className="signal-orbit signal-orbit-middle"/>
+        <div className="signal-orbit signal-orbit-inner"/>
+        <div className="signal-axis signal-axis-horizontal"/>
+        <div className="signal-axis signal-axis-vertical"/>
+        <span className="signal-node signal-node-a"/>
+        <span className="signal-node signal-node-b"/>
+        <span className="signal-node signal-node-c"/>
+        <div className="signal-core"><span>N</span><small>NOIR<br/>FUTURE FORM</small></div>
+        <div className="signal-label signal-label-top">FORM / 01</div>
+        <div className="signal-label signal-label-side">OBJECTS<br/>IN MOTION</div>
+        <div className="hero-visual-footer"><span>DESIGN FOR WHAT'S NEXT</span><span>◉ SERIES 01</span></div>
+      </div>
+      <div className="hero-edge-note">FIG. 001&nbsp; — &nbsp;THE NOIR FREQUENCY</div>
     </section>
     <section className="category-section" id="categories">
-      <p className="eyebrow">02 / DEPARTMENTS</p><h2>Fifteen worlds.<br/><em>One destination.</em></h2>
+      <div className="directory-heading"><div><p className="eyebrow">01 / THE DIRECTORY</p><h2>Find your<br/><em>next form.</em></h2></div><p>Fifteen distinct directions.<br/>One point of entry.</p></div>
       <div className="category-grid">{categories.map((category,index)=><button className="category-link" onClick={()=>openDepartment(category)} key={category}><span>{String(index+1).padStart(2,"0")}</span>{category}<b>↗</b></button>)}</div>
     </section>
     {products.some(product => product.is_featured) && (
@@ -835,7 +860,7 @@ const makeDefaultAddress = async (id) => {
   </section>
 )}
     <section className="products-section" id="products">
-      <div className="section-heading"><div><p className="eyebrow">03 / {activeCategory ? "THE DEPARTMENT STORE" : "CURATED OBJECTS"}</p><h2>{activeCategory || "Selected pieces."}</h2></div><p>{visibleProducts.length} pieces in this edit</p></div>
+      <div className="section-heading"><div><p className="eyebrow">02 / {activeCategory ? "THE DEPARTMENT STORE" : "CURATED OBJECTS"}</p><h2>{activeCategory || "Selected pieces."}</h2></div><p>{visibleProducts.length} pieces in this edit</p></div>
       {activeCategory && <div className="store-toolbar"><span>NOW EXPLORING / {activeCategory.toUpperCase()}</span><button onClick={()=>setActiveCategory(null)}>VIEW ALL OBJECTS ↗</button></div>}
       <div className="noir-product-filters">
 
